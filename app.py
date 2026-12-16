@@ -86,13 +86,15 @@ def run_job(job_id, url, quality, start, end):
 
     try:
         set_job(job_id, status="running", message="영상 정보 확인 중")
-      with yt_dlp.YoutubeDL({
-    "quiet": True,
-    "noplaylist": True,
-    "js_runtimes": {"deno": {}},
-    "remote_components": ["ejs:github"],
-}) as ydl:
-    info = ydl.extract_info(url, download=False)
+     
+        with yt_dlp.YoutubeDL({
+            "quiet": True,
+            "noplaylist": True,
+            "js_runtimes": {"deno": {}},
+            "remote_components": ["ejs:github"],
+        }) as ydl:
+            info = ydl.extract_info(url, download=False)
+
         duration = info.get("duration")
 
         opts = {
@@ -102,6 +104,8 @@ def run_job(job_id, url, quality, start, end):
             "noplaylist": True,
             "quiet": True,
             "progress_hooks": [hook],
+            "js_runtimes": {"deno": {}},
+            "remote_components": ["ejs:github"],
         }
         if quality == "audio":
             opts["postprocessors"] = [{
@@ -163,12 +167,12 @@ def api_info():
         return jsonify(error="지원하지 않는 주소입니다. (YouTube / SOOP만 가능)"), 400
     try:
         with yt_dlp.YoutubeDL({
-    "quiet": True,
-    "noplaylist": True,
-    "js_runtimes": {"deno": {}},
-    "remote_components": ["ejs:github"],
-}) as ydl:
-    info = ydl.extract_info(url, download=False)
+            "quiet": True,
+            "noplaylist": True,
+            "js_runtimes": {"deno": {}},
+            "remote_components": ["ejs:github"],
+        }) as ydl:
+            info = ydl.extract_info(url, download=False)
     except Exception as exc:  # noqa: BLE001
         return jsonify(error=re.sub(r"\x1b\[[0-9;]*m", "", str(exc))[:300]), 400
     return jsonify(title=info.get("title"), duration=info.get("duration"),
