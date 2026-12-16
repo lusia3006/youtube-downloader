@@ -90,7 +90,7 @@ def run_job(job_id, url, quality, start, end):
         with yt_dlp.YoutubeDL({
             "quiet": True,
             "noplaylist": True,
-            "js_runtimes": {"deno": {}},
+            "js_runtimes": {"deno": {"path": "/opt/render/.deno/bin/deno"}},
             "remote_components": ["ejs:github"],
         }) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -104,7 +104,7 @@ def run_job(job_id, url, quality, start, end):
             "noplaylist": True,
             "quiet": True,
             "progress_hooks": [hook],
-            "js_runtimes": {"deno": {}},
+            "js_runtimes": {"deno": {"path": "/opt/render/.deno/bin/deno"}},
             "remote_components": ["ejs:github"],
         }
         if quality == "audio":
@@ -169,7 +169,7 @@ def api_info():
         with yt_dlp.YoutubeDL({
             "quiet": True,
             "noplaylist": True,
-            "js_runtimes": {"deno": {}},
+            "js_runtimes": {"deno": {"path": "/opt/render/.deno/bin/deno"}},
             "remote_components": ["ejs:github"],
         }) as ydl:
             info = ydl.extract_info(url, download=False)
