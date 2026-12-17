@@ -1,8 +1,11 @@
+
 """YouTube / SOOP VOD 다운로더 (구간 자르기 지원)
 
 실행:  python app.py   ->  http://localhost:5000
 필요:  pip install -r requirements.txt  /  ffmpeg 설치 (PATH에 있어야 함)
 """
+import imageio_ffmpeg
+import os
 import re
 import shutil
 import threading
@@ -14,18 +17,7 @@ from urllib.parse import urlparse
 import yt_dlp
 from yt_dlp.utils import download_range_func
 from flask import Flask, abort, jsonify, render_template_string, request, send_file
-import os
-import subprocess
 
-print("DENO EXISTS:", os.path.exists("/opt/render/.deno/bin/deno"))
-
-try:
-    print("DENO VERSION:", subprocess.check_output(
-        ["/opt/render/.deno/bin/deno", "--version"],
-        text=True
-    ))
-except Exception as e:
-    print("DENO ERROR:", e)
 app = Flask(__name__)
 
 DOWNLOAD_DIR = Path(__file__).parent / "downloads"
@@ -95,28 +87,19 @@ def run_job(job_id, url, quality, start, end):
         elif d["status"] == "finished":
             set_job(job_id, progress=99, message="변환 중")
 
-    try:
+try:
         set_job(job_id, status="running", message="영상 정보 확인 중")
-     
-        with yt_dlp.YoutubeDL({
-            "quiet": True,
-            "noplaylist": True,
-            "js_runtimes": {"deno": {"path": "/opt/render/.deno/bin/deno"}},
-            "remote_components": ["ejs:github"],
-        }) as ydl:
+        with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True}) as ydl:
             info = ydl.extract_info(url, download=False)
 
-        duration = info.get("duration")
-
         opts = {
+            "ffmpeg_location": imageio_ffmpeg.get_ffmpeg_exe(),
             "outtmpl": str(job_dir / "%(title).80B.%(ext)s"),
             "format": format_selector(quality),
             "merge_output_format": "mp4",
             "noplaylist": True,
             "quiet": True,
             "progress_hooks": [hook],
-            "js_runtimes": {"deno": {"path": "/opt/render/.deno/bin/deno"}},
-            "remote_components": ["ejs:github"],
         }
         if quality == "audio":
             opts["postprocessors"] = [{
@@ -177,12 +160,7 @@ def api_info():
     if not host_allowed(url):
         return jsonify(error="지원하지 않는 주소입니다. (YouTube / SOOP만 가능)"), 400
     try:
-        with yt_dlp.YoutubeDL({
-            "quiet": True,
-            "noplaylist": True,
-            "js_runtimes": {"deno": {"path": "/opt/render/.deno/bin/deno"}},
-            "remote_components": ["ejs:github"],
-        }) as ydl:
+        with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True}) as ydl:
             info = ydl.extract_info(url, download=False)
     except Exception as exc:  # noqa: BLE001
         return jsonify(error=re.sub(r"\x1b\[[0-9;]*m", "", str(exc))[:300]), 400
